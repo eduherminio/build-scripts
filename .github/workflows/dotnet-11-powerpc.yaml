@@ -41,5 +41,13 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
-        path: ./d/dotnet11/dotnet/artifacts/assets/Release/
+        name: dotnet-sdk-linux-ppc64le
+        path: ./d/dotnet11/dotnet/artifacts/assets/Release/dotnet-sdk-*-linux-ppc64le.tar.gz
+        if-no-files-found: error
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: runtime-shipping
+        path: ./d/dotnet11/dotnet/artifacts/packages/Release/Shipping/runtime/
         if-no-files-found: error
