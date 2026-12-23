@@ -13,8 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: fedora:45
-      volumes:
-        - d/dotnet11:/dotnet11
+
+    steps:
+    - uses: actions/checkout@v7
 
     steps:
     - name: Install .NET 11
@@ -30,13 +31,16 @@ jobs:
       run: docker run --rm --platform linux/ppc64le alpine uname -m
 
     - name: Make build scripts executable
+      working-directory: ./d/dotnet11
       run: chmod +x ./dotnet-cross-build.sh && chmod +x ./dotnet-source-build.sh
 
     - name: Build .NET 11 for Power-PC
+      working-directory: ./d/dotnet11
       run: ./dotnet-cross-build.sh --ref release/11.0.1xx --cross-release-version 8 --cross-arch ppc64le
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
+      working-directory: ./d/dotnet11
       with:
         path: artifacts/assets/Release/
         if-no-files-found: error
