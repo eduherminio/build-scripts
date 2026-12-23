@@ -25,10 +25,10 @@ jobs:
       run: dnf install -y podman
 
     - name: Install Power-PC emulator
-      run: podman run --privileged --rm docker.io/tonistiigi/binfmt:latest --install ppc64le
+      run: podman run --privileged --cgroups=disabled --rm docker.io/tonistiigi/binfmt:latest --install ppc64le
 
     - name: Verify installation of Power-PC emulator
-      run: podman run --rm --platform linux/ppc64le docker.io/library/alpine:latest uname -m
+      run: podman run --rm --cgroups=disabled --platform linux/ppc64le docker.io/library/alpine:latest uname -m
 
     - name: Make build scripts executable
       working-directory: ./d/dotnet11
