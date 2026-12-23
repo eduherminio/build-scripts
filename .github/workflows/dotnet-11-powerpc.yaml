@@ -7,7 +7,7 @@ on:
         description: '.NET version'
         required: false
         default: 'release/11.0.1xx'
-env:
+
 jobs:
   build-dotnet-11:
     runs-on: ubuntu-latest
