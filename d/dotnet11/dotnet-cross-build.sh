@@ -25,7 +25,7 @@ set -euxo pipefail
 REPO=https://github.com/dotnet/dotnet
 REF=main
 CROSS_ARCH=""
-PORTABLE_BUILD= 
+PORTABLE_BUILD=
 CROSS_RELEASE_VERSION=""
 CROSS_RELEASE_OS="rhel"
 CROSS_CONTAINER_BUILD=""
@@ -169,7 +169,7 @@ mkdir -p "$ROOTFS_DIR"
 
 # Populate sysroot from target OS version
 if [ "$CROSS_RELEASE_OS" == "rhel" ]; then
-    podman run --rm \
+    podman run --rm --cgroups=disabled \
         -v "$ROOTFS_DIR:/sysroot:Z" \
         registry.access.redhat.com/ubi$CROSS_RELEASE_VERSION/ubi:latest \
         dnf install \
