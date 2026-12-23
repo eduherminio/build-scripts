@@ -18,12 +18,13 @@
 #
 # ----------------------------------------------------------------------------
 # .Net11 cross build for ppc64le using ubi image
-# ./dotnet-cross-build.sh --ref <branch>  --cross-release-version <UBI_IMAGE_VERSION> --cross-arch ppc64le --official-build-id <OFFICIAL_BUILD_ID>
+# ./dotnet-cross-build.sh --ref <branch>  --cross-release-version <UBI_IMAGE_VERSION> --cross-arch ppc64le --official-build-id <OFFICIAL_BUILD_ID> [--runtime-patch <file.patch>]...
 
 set -euxo pipefail
 
 REPO=https://github.com/dotnet/dotnet
 REF=main
+RUNTIME_PATCHES=()
 CROSS_ARCH=""
 PORTABLE_BUILD=
 CROSS_RELEASE_VERSION=""
@@ -70,6 +71,11 @@ do
         --online)
             shift
             ONLINE="$1"
+            ;;
+        # --runtime-patch: dotnet/runtime patch (paths relative to the runtime repo) applied to src/runtime. Can be repeated.
+        --runtime-patch)
+            shift
+            RUNTIME_PATCHES+=("$(realpath "$1")")
             ;;
         *)
             echo "Unknown argument \`$name\`"
@@ -222,6 +228,10 @@ cd "$(basename "$REPO" .git)"
 git checkout "$REF"
 COMMIT=$(git rev-parse HEAD)
 echo "$REPO is at $COMMIT"
+
+for runtime_patch in ${RUNTIME_PATCHES[0]+"${RUNTIME_PATCHES[@]}"}; do
+    git apply --verbose --directory=src/runtime "$runtime_patch"
+done
 
 SDK_FULL_VERSION=$(jq -r .tools.dotnet global.json)
 DOTNET_MAJOR=${SDK_FULL_VERSION%%.*}
