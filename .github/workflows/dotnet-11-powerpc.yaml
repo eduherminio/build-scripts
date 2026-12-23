@@ -39,7 +39,6 @@ jobs:
 
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
-      working-directory: ./d/dotnet11
       with:
-        path: artifacts/assets/Release/
+        path: ./d/dotnet11/dotnet/artifacts/assets/Release/
         if-no-files-found: error
