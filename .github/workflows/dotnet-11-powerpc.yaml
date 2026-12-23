@@ -1,0 +1,42 @@
+name: dotnet-11-powerpc
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '.NET version'
+        required: false
+        default: 'release/11.0.1xx'
+env:
+jobs:
+  build-dotnet-11:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:45
+      volumes:
+        - d/dotnet11:/dotnet11
+
+    steps:
+    - name: Install .NET 11
+      run: dnf install -y dotnet-sdk-11.0
+
+    - name: Install podman
+      run: dnf install -y podman
+
+    - name: Install Power-PC emulator
+      run: docker run --privileged --rm tonistiigi/binfmt --install ppc64le
+
+    - name: Verify installation of Power-PC emulator
+      run: docker run --rm --platform linux/ppc64le alpine uname -m
+
+    - name: Make build scripts executable
+      run: chmod +x ./dotnet-cross-build.sh && chmod +x ./dotnet-source-build.sh
+
+    - name: Build .NET 11 for Power-PC
+      run: ./dotnet-cross-build.sh --ref release/11.0.1xx --cross-release-version 8 --cross-arch ppc64le
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        path: artifacts/assets/Release/
+        if-no-files-found: error
